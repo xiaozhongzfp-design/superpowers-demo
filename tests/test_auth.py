@@ -1,5 +1,9 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from jose import jwt
+
+from app.auth import get_password_hash, verify_password, create_access_token
+from app.config import SECRET_KEY, ALGORITHM
 from app.database import Base
 from app.models import User
 
@@ -27,11 +31,6 @@ def test_user_model_creation():
     db.close()
 
 
-from app.auth import get_password_hash, verify_password, create_access_token
-from jose import jwt
-from app.config import SECRET_KEY, ALGORITHM
-
-
 def test_password_hashing():
     plain = "mypassword123"
     hashed = get_password_hash(plain)
@@ -46,21 +45,6 @@ def test_create_access_token():
     payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
     assert payload["sub"] == "testuser"
     assert "exp" in payload
-
-
-import pytest
-from fastapi.testclient import TestClient
-
-
-@pytest.fixture
-def client():
-    from app.main import app
-    from app.database import Base, engine
-
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
-    Base.metadata.drop_all(bind=engine)
 
 
 def test_register_success(client):
