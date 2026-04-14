@@ -25,3 +25,24 @@ def test_user_model_creation():
     assert user.created_at is not None
 
     db.close()
+
+
+from app.auth import get_password_hash, verify_password, create_access_token
+from jose import jwt
+from app.config import SECRET_KEY, ALGORITHM
+
+
+def test_password_hashing():
+    plain = "mypassword123"
+    hashed = get_password_hash(plain)
+    assert hashed != plain
+    assert verify_password(plain, hashed) is True
+    assert verify_password("wrongpassword", hashed) is False
+
+
+def test_create_access_token():
+    data = {"sub": "testuser"}
+    token = create_access_token(data)
+    payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    assert payload["sub"] == "testuser"
+    assert "exp" in payload
